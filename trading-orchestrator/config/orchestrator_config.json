@@ -1,0 +1,129 @@
+{
+  "risk_management": {
+    "preset": "moderate",
+    "max_portfolio_risk": 0.05,
+    "max_position_size": 0.01,
+    "max_daily_loss": 1000.0,
+    "max_weekly_loss": 4000.0,
+    "max_drawdown": 0.10,
+    "position_limit": 10,
+    "correlation_limit": 0.7,
+    "leverage_limit": 2.0
+  },
+  "execution": {
+    "broker": "paper",
+    "account_id": "DEMO_ACCOUNT",
+    "slippage_tolerance": 0.001,
+    "timeout_seconds": 30,
+    "retry_attempts": 3,
+    "order_type_default": "market",
+    "close_positions_on_stop": true,
+    "max_order_size": 100000
+  },
+  "signal_processing": {
+    "conflict_resolution": "priority",
+    "signal_timeout_seconds": 300,
+    "min_signal_strength": 0.6,
+    "min_confidence": 0.4,
+    "max_risk_score": 0.8,
+    "max_signals_per_strategy": 5,
+    "max_signals_per_symbol": 1,
+    "max_total_signals": 10,
+    "strategy_priorities": {
+      "momentum": 10,
+      "time_decay": 8,
+      "mean_reversion": 6,
+      "arbitrage": 15
+    }
+  },
+  "monitoring": {
+    "heartbeat_interval_seconds": 30,
+    "update_interval_seconds": 10,
+    "performance_window_days": 30,
+    "metrics_retention_days": 30,
+    "alert_thresholds": {
+      "cpu_warning": 80,
+      "cpu_critical": 95,
+      "memory_warning": 85,
+      "memory_critical": 95,
+      "disk_warning": 85,
+      "disk_critical": 95,
+      "daily_loss_pct": 0.02,
+      "drawdown_pct": 0.05,
+      "risk_utilization_pct": 0.8,
+      "max_daily_loss": 1000,
+      "risk_utilization_warning": 0.8
+    },
+    "notification_channels": [
+      {
+        "type": "log",
+        "enabled": true
+      },
+      {
+        "type": "email",
+        "enabled": false,
+        "smtp_server": "smtp.gmail.com",
+        "smtp_port": 587,
+        "username": "your-email@gmail.com",
+        "password": "your-app-password",
+        "from_email": "trading-bot@yourcompany.com",
+        "to_emails": ["trader@yourcompany.com"]
+      }
+    ]
+  },
+  "orchestration": {
+    "loop_delay_seconds": 1.0
+  },
+  "strategies": {
+    "time_decay": {
+      "enabled": true,
+      "allocation_pct": 60,
+      "max_positions": 10,
+      "theta_threshold": -0.05,
+      "dte_min": 7,
+      "dte_max": 45,
+      "volume_min": 100,
+      "spread_max": 0.05,
+      "symbols": ["SPY", "QQQ", "IWM", "AAPL", "MSFT", "GOOGL", "AMZN", "TSLA"]
+    },
+    "momentum": {
+      "enabled": true,
+      "allocation_pct": 40,
+      "max_positions": 8,
+      "lookback_days": 20,
+      "momentum_threshold": 0.02,
+      "volume_ratio_min": 1.2,
+      "rsi_oversold": 30,
+      "rsi_overbought": 70,
+      "symbols": ["SPY", "QQQ", "IWM", "XLF", "XLE", "XLK", "XLV", "XLI"]
+    }
+  },
+  "performance": {
+    "benchmark_symbol": "SPY",
+    "attribution_window_days": 7,
+    "report_frequency": "daily"
+  },
+  "error_handling": {
+    "auto_recovery": true,
+    "max_recovery_attempts": 3,
+    "error_retention_days": 30,
+    "escalation_thresholds": {
+      "consecutive_failures": 5,
+      "error_rate_per_hour": 10
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "max_file_size_mb": 100,
+    "backup_count": 5
+  },
+  "web_dashboard": {
+    "enabled": true,
+    "host": "0.0.0.0",
+    "port": 8080,
+    "update_interval_seconds": 5,
+    "auth_enabled": false,
+    "username": "admin",
+    "password": "trading123"
+  }
+}

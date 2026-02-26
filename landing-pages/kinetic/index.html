@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PULSE — Motion Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-mid: #12121a;
+  --surface: #1a1a26;
+  --accent: #ff3d00;
+  --accent-glow: #ff6d3a;
+  --electric: #00e5ff;
+  --electric-dim: #00a5b8;
+  --text-primary: #f0f0f5;
+  --text-secondary: #8888a0;
+  --text-muted: #55556a;
+  --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Space Mono', monospace;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--bg-deep);
+}
+
+body { overflow-x: hidden; }
+
+/* ============ GLOBAL GRAIN OVERLAY ============ */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ============ SCROLL PROGRESS BAR ============ */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--electric));
+  z-index: 1000;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: none;
+}
+
+/* ============ NAVIGATION ============ */
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  padding: 1.5rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  mix-blend-mode: difference;
+}
+
+.logo-link {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+
+.nav-logo {
+  height: 40px;
+  width: auto;
+  transition: transform 0.4s var(--ease-elastic), filter 0.4s ease;
+}
+
+.logo-link:hover .nav-logo {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 4px 12px rgba(255, 61, 0, 0.3));
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  position: relative;
+  padding-bottom: 4px;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s var(--ease-snap);
+}
+
+.nav-links a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ============ HERO SECTION ============ */
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 61, 0, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0, 229, 255, 0.05) 0%, transparent 50%),
+    var(--bg-deep);
+}
+
+/* Animated grid lines */
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 80px 80px;
+  animation: gridShift 20s linear infinite;
+}
+
+@keyframes gridShift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(80px, 80px); }
+}
+
+/* Floating orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  animation: orbFloat 8s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+  width: 300px;
+  height: 300px;
+  background: rgba(255, 61, 0, 0.15);
+  top: 20%;
+  left: 10%;
+  animation-duration: 7s;
+}
+
+.orb-2 {
+  width: 200px;
+  height: 200px;
+  background: rgba(0, 229, 255, 0.12);
+  bottom: 30%;
+  right: 15%;
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+
+.orb-3 {
+  width: 150px;
+  height: 150px;
+  background: rgba(255, 109, 58, 0.1);
+  top: 60%;
+  left: 50%;
+  animation-duration: 6s;
+  animation-delay: -5s;
+}
+
+@keyframes orbFloat {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(30px, -40px) scale(1.15); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 900px;
+  padding: 0 2rem;
+}
+
+.hero-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--electric);
+  margin-bottom: 2rem;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: slideUp 0.8s var(--ease-snap) 0.3s forwards;
+}
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  transform: translateY(40px);
+  animation: slideUp 1s var(--ease-snap) 0.5s forwards;
+}
+
+.hero-title .accent { color: var(--accent); }
+.hero-title .electric { color: var(--electric); }
+
+.hero-subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 500px;
+  margin: 0 auto 3rem;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: slideUp 0.8s var(--ease-snap) 0.8s forwards;
+}
+
+@keyframes slideUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* CTA Button */
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 2.5rem;
+  background: var(--accent);
+  color: white;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: slideUp 0.8s var(--ease-snap) 1.1s forwards;
+  transition: transform 0.3s var(--ease-elastic), box-shadow 0.3s ease;
+}
+
+.cta-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 10px 40px rgba(255, 61, 0, 0.3);
+}
+
+.cta-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+}
+
+.cta-btn:hover::before { transform: translateX(100%); }
+
+.cta-arrow {
+  display: inline-block;
+  transition: transform 0.3s var(--ease-elastic);
+}
+
+.cta-btn:hover .cta-arrow { transform: translateX(4px); }
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: slideUp 0.8s var(--ease-snap) 1.5s forwards;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ============ METRICS SECTION ============ */
+.metrics {
+  padding: 8rem 3rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.metric-card {
+  padding: 2.5rem 2rem;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.04);
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: transform 0.4s var(--ease-elastic), box-shadow 0.4s ease;
+}
+
+.metric-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--electric));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-snap);
+}
+
+.metric-card:hover::before { transform: scaleX(1); }
+
+.metric-number {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 3rem;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.metric-number .counter-suffix {
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ============ FEATURES SECTION ============ */
+.features {
+  padding: 6rem 3rem 10rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-header {
+  margin-bottom: 5rem;
+}
+
+.section-tag {
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--electric);
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.1;
+  max-width: 600px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.feature-card {
+  padding: 2.5rem 2rem;
+  background: var(--bg-mid);
+  border: 1px solid rgba(255,255,255,0.03);
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(30px) scale(0.97);
+  transition: all 0.5s var(--ease-snap);
+}
+
+.feature-card.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.feature-card:hover {
+  border-color: rgba(255, 61, 0, 0.2);
+  background: var(--surface);
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  font-size: 1.8rem;
+  position: relative;
+}
+
+.feature-icon::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  background: radial-gradient(circle, rgba(255, 61, 0, 0.1), transparent 70%);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.feature-card:hover .feature-icon::after { opacity: 1; }
+
+.feature-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.feature-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ============ SHOWCASE / HOW IT WORKS ============ */
+.showcase {
+  padding: 8rem 3rem;
+  background: var(--bg-mid);
+  position: relative;
+  overflow: hidden;
+}
+
+.showcase::before {
+  content: '';
+  position: absolute;
+  top: -200px;
+  right: -200px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255,61,0,0.06), transparent 60%);
+  pointer-events: none;
+}
+
+.showcase-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3rem;
+  margin-top: 4rem;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  padding-top: 3rem;
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: all 0.6s var(--ease-snap);
+}
+
+.step.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.step::before {
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero);
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 4rem;
+  color: rgba(255, 61, 0, 0.15);
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 1;
+  transition: color 0.4s ease;
+}
+
+.step:hover::before { color: rgba(255, 61, 0, 0.3); }
+
+.step-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.step-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* Connecting line between steps */
+.steps-connector {
+  position: absolute;
+  top: 2rem;
+  left: 33.3%;
+  width: 33.3%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--electric), var(--accent));
+  opacity: 0.15;
+}
+
+/* ============ TESTIMONIAL / SOCIAL PROOF ============ */
+.social-proof {
+  padding: 8rem 3rem;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.quote-mark {
+  font-family: 'Syne', sans-serif;
+  font-size: 6rem;
+  color: var(--accent);
+  line-height: 0.5;
+  opacity: 0.3;
+  margin-bottom: 2rem;
+}
+
+.testimonial-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2.5vw, 2rem);
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin-bottom: 2rem;
+}
+
+.testimonial-author {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.testimonial-author span { color: var(--electric); }
+
+/* ============ FINAL CTA ============ */
+.final-cta {
+  padding: 10rem 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.final-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255, 61, 0, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 30% 70%, rgba(0, 229, 255, 0.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.final-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.final-sub {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-bottom: 3rem;
+  max-width: 450px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.7;
+  position: relative;
+}
+
+.final-cta .cta-btn {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+/* ============ FOOTER ============ */
+footer {
+  padding: 3rem;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer-left {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+.footer-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+
+.footer-links a {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  transition: color 0.3s ease;
+}
+
+.footer-links a:hover { color: var(--text-primary); }
+
+/* ============ CURSOR FOLLOWER ============ */
+.cursor-glow {
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 61, 0, 0.04), transparent 60%);
+  pointer-events: none;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  transition: left 0.15s ease, top 0.15s ease;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 900px) {
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .feature-grid { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; gap: 2rem; }
+  nav { padding: 1.2rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero-content { padding: 0 1.5rem; }
+  .metrics, .features, .showcase-inner, .social-proof, .final-cta, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+
+@media (max-width: 600px) {
+  .metrics { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor glow -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- Scroll progress -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Navigation -->
+<nav>
+  <a href="#" class="logo-link">
+    <svg class="nav-logo" width="200" height="50" viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="navPulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#ff3d00"/>
+          <stop offset="100%" style="stop-color:#00e5ff"/>
+        </linearGradient>
+      </defs>
+      <polyline points="10,50 30,50 38,50 44,20 50,80 56,35 62,65 68,50 90,50" 
+        fill="none" stroke="url(#navPulseGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="50" cy="50" r="38" fill="none" stroke="#ff3d00" stroke-width="1.5" opacity="0.3"/>
+      <circle cx="50" cy="50" r="28" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.2"/>
+      <text x="110" y="62" font-family="Syne, Arial Black, sans-serif" font-weight="800" font-size="48" fill="#f0f0f5" letter-spacing="8">PULSE</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Capabilities</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#proof">Results</a></li>
+    <li><a href="#start">Start</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-overlay"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  
+  <div class="hero-content">
+    <p class="hero-tag">Motion Intelligence Platform</p>
+    <h1 class="hero-title">
+      Your data<br>
+      in <span class="accent">constant</span><br>
+      <span class="electric">motion</span>
+    </h1>
+    <p class="hero-subtitle">
+      Real-time kinetic analytics that move as fast as your business. 
+      See patterns the moment they form. Act before they pass.
+    </p>
+    <a href="#start" class="cta-btn">
+      Begin Moving <span class="cta-arrow">→</span>
+    </a>
+  </div>
+  
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- Metrics -->
+<section class="metrics" id="metrics">
+  <div class="metric-card">
+    <div class="metric-number"><span class="counter" data-target="4.2">0</span><span class="counter-suffix">ms</span></div>
+    <div class="metric-label">Response Latency</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-number"><span class="counter" data-target="99.97">0</span><span class="counter-suffix">%</span></div>
+    <div class="metric-label">Uptime Guarantee</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-number"><span class="counter" data-target="12">0</span><span class="counter-suffix">M+</span></div>
+    <div class="metric-label">Events Per Second</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-number"><span class="counter" data-target="340">0</span><span class="counter-suffix">+</span></div>
+    <div class="metric-label">Enterprise Clients</div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="section-header">
+    <p class="section-tag">// Capabilities</p>
+    <h2 class="section-title">Built for velocity.<br>Designed for clarity.</h2>
+  </div>
+  
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3 class="feature-title">Stream Processing</h3>
+      <p class="feature-desc">Ingest millions of events per second with zero-lag processing. Your data arrives, it's analyzed, it's actionable — all in the same breath.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">◎</div>
+      <h3 class="feature-title">Predictive Flow</h3>
+      <p class="feature-desc">Machine learning models that don't wait for patterns to complete. Detect anomalies mid-formation and trigger responses before impact.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">△</div>
+      <h3 class="feature-title">Kinetic Dashboards</h3>
+      <p class="feature-desc">Visualizations that breathe with your data. Not static charts — living, moving representations that reveal what numbers alone cannot.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⬡</div>
+      <h3 class="feature-title">Edge Computation</h3>
+      <p class="feature-desc">Process at the point of origin. Distributed nodes that think locally and synchronize globally, eliminating the latency of centralized architectures.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">◈</div>
+      <h3 class="feature-title">Adaptive Scaling</h3>
+      <p class="feature-desc">Infrastructure that anticipates load before it arrives. Auto-scaling that doesn't react — it predicts, pre-provisions, and absorbs spikes invisibly.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⟐</div>
+      <h3 class="feature-title">Motion API</h3>
+      <p class="feature-desc">One endpoint, infinite velocity. A unified API surface that abstracts complexity and delivers sub-millisecond responses with elegant simplicity.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it Works -->
+<section class="showcase" id="process">
+  <div class="showcase-inner">
+    <div class="section-header">
+      <p class="section-tag">// Process</p>
+      <h2 class="section-title">Three moves.<br>Infinite momentum.</h2>
+    </div>
+    
+    <div class="steps">
+      <div class="step">
+        <h3 class="step-title">Connect</h3>
+        <p class="step-desc">Point PULSE at your data sources. REST, GraphQL, WebSocket, Kafka, raw TCP — we speak every protocol. One configuration, all streams unified.</p>
+      </div>
+      <div class="step">
+        <h3 class="step-title">Observe</h3>
+        <p class="step-desc">Watch your data come alive. Our kinetic engine transforms raw streams into visual intelligence — patterns, anomalies, and opportunities surface in real-time.</p>
+      </div>
+      <div class="step">
+        <h3 class="step-title">Accelerate</h3>
+        <p class="step-desc">Set automated responses. When conditions align, PULSE acts — triggering workflows, alerts, and integrations at machine speed with human-defined intent.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Social Proof -->
+<section class="social-proof" id="proof">
+  <div class="quote-mark">"</div>
+  <p class="testimonial-text">
+    PULSE didn't just speed up our analytics pipeline — it made us realize we'd been making decisions on data that was already dead. Now we move with the current, not behind it.
+  </p>
+  <p class="testimonial-author">
+    Director of Engineering — <span>Fortune 100 Financial Services</span>
+  </p>
+</section>
+
+<!-- Final CTA -->
+<section class="final-cta" id="start">
+  <h2 class="final-title">
+    Stop watching.<br>
+    <span style="color: var(--accent)">Start moving.</span>
+  </h2>
+  <p class="final-sub">
+    Your data is already in motion. The only question is whether you're keeping up.
+  </p>
+  <a href="#" class="cta-btn">
+    Request Access <span class="cta-arrow">→</span>
+  </a>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-left">© 2026 PULSE — Motion Intelligence Platform</div>
+  <ul class="footer-links">
+    <li><a href="#">Documentation</a></li>
+    <li><a href="#">Status</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+// ============ CURSOR GLOW ============
+const glow = document.getElementById('cursorGlow');
+let mouseX = 0, mouseY = 0;
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+function animateCursor() {
+  glow.style.left = mouseX + 'px';
+  glow.style.top = mouseY + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// ============ SCROLL PROGRESS ============
+const progressBar = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  const scrollTop = document.documentElement.scrollTop;
+  const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollTop / scrollHeight;
+  progressBar.style.transform = `scaleX(${progress})`;
+});
+
+// ============ INTERSECTION OBSERVER ============
+const observerOptions = {
+  threshold: 0.15,
+  rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, index) => {
+    if (entry.isIntersecting) {
+      // Stagger the animation
+      const delay = entry.target.dataset.delay || 0;
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, delay);
+      observer.unobserve(entry.target);
+    }
+  });
+}, observerOptions);
+
+// Observe metric cards with stagger
+document.querySelectorAll('.metric-card').forEach((card, i) => {
+  card.dataset.delay = i * 120;
+  observer.observe(card);
+});
+
+// Observe feature cards with stagger
+document.querySelectorAll('.feature-card').forEach((card, i) => {
+  card.dataset.delay = i * 100;
+  observer.observe(card);
+});
+
+// Observe steps with stagger
+document.querySelectorAll('.step').forEach((step, i) => {
+  step.dataset.delay = i * 200;
+  observer.observe(step);
+});
+
+// ============ COUNTER ANIMATION ============
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const counters = entry.target.querySelectorAll('.counter');
+      counters.forEach(counter => {
+        const target = parseFloat(counter.dataset.target);
+        const duration = 2000;
+        const start = performance.now();
+        const isDecimal = target % 1 !== 0;
+        
+        function update(now) {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          // Ease out cubic
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = target * eased;
+          
+          counter.textContent = isDecimal ? current.toFixed(2) : Math.floor(current);
+          
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          } else {
+            counter.textContent = isDecimal ? target.toFixed(2) : target;
+          }
+        }
+        requestAnimationFrame(update);
+      });
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+counterObserver.observe(document.getElementById('metrics'));
+
+// ============ PARALLAX ON SCROLL ============
+const orbs = document.querySelectorAll('.orb');
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  orbs.forEach((orb, i) => {
+    const speed = (i + 1) * 0.05;
+    orb.style.transform = `translateY(${scrollY * speed}px)`;
+  });
+});
+
+// ============ SMOOTH ANCHOR SCROLL ============
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+</body>
+</html>

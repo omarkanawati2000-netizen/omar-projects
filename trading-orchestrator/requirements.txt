@@ -1,0 +1,87 @@
+# Core dependencies
+numpy>=1.21.0
+pandas>=1.3.0
+asyncio-mqtt>=0.11.0
+aiofiles>=0.7.0
+python-dateutil>=2.8.2
+pytz>=2021.3
+
+# Web framework for dashboard
+fastapi>=0.68.0
+uvicorn>=0.15.0
+jinja2>=3.0.0
+python-multipart>=0.0.5
+websockets>=10.0
+
+# Data validation and serialization
+pydantic>=1.8.0
+jsonschema>=3.2.0
+
+# Database support
+sqlite3
+sqlalchemy>=1.4.0
+alembic>=1.7.0
+
+# Monitoring and metrics
+psutil>=5.8.0
+
+# HTTP client for external APIs
+aiohttp>=3.8.0
+requests>=2.25.0
+
+# Scientific computing
+scipy>=1.7.0
+scikit-learn>=1.0.0
+
+# Plotting and visualization (optional)
+matplotlib>=3.4.0
+plotly>=5.0.0
+
+# Configuration management
+python-dotenv>=0.19.0
+configparser>=5.0.0
+
+# Logging enhancements
+structlog>=21.1.0
+colorlog>=6.0.0
+
+# Email notifications
+smtplib
+
+# Encryption and security
+cryptography>=3.4.0
+bcrypt>=3.2.0
+
+# Testing (development)
+pytest>=6.2.0
+pytest-asyncio>=0.15.0
+pytest-cov>=2.12.0
+
+# Code quality (development)
+black>=21.0.0
+flake8>=3.9.0
+mypy>=0.910
+
+# Interactive Brokers (if using IB)
+# ibapi>=9.81.0
+
+# Alpaca Trading (if using Alpaca)
+# alpaca-trade-api>=2.3.0
+
+# Financial data (optional)
+# yfinance>=0.1.63
+# pandas-datareader>=0.10.0
+
+# Additional async libraries
+asyncpg>=0.24.0
+motor>=2.5.0
+
+# Caching
+redis>=3.5.0
+aioredis>=2.0.0
+
+# Process management
+supervisor>=4.2.0
+
+# Environment management
+python-decouple>=3.4

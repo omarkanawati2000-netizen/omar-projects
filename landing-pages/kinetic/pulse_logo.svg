@@ -1,0 +1,13 @@
+<svg width="400" height="100" viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff3d00"/>
+      <stop offset="100%" style="stop-color:#00e5ff"/>
+    </linearGradient>
+  </defs>
+  <polyline points="10,50 30,50 38,50 44,20 50,80 56,35 62,65 68,50 90,50" 
+    fill="none" stroke="url(#pulseGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="50" r="38" fill="none" stroke="#ff3d00" stroke-width="1.5" opacity="0.3"/>
+  <circle cx="50" cy="50" r="28" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.2"/>
+  <text x="110" y="60" font-family="Syne, Arial Black, sans-serif" font-weight="800" font-size="48" fill="#f0f0f5" letter-spacing="8">PULSE</text>
+</svg>

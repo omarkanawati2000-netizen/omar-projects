@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Trading Orchestrator Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-running { background-color: #27ae60; }
+        .status-stopped { background-color: #e74c3c; }
+        .status-paused { background-color: #f39c12; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(39, 174, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary { background: #667eea; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            color: #5a6c7d;
+        }
+
+        .metric-value {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .positive { color: #27ae60; }
+        .negative { color: #e74c3c; }
+        .neutral { color: #3498db; }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .performance-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .performance-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .performance-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        .positions-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .positions-table th,
+        .positions-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .positions-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .strategy-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .strategy-enabled { border-left: 4px solid #27ae60; }
+        .strategy-disabled { border-left: 4px solid #e74c3c; }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .alert-info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
+        .alert-warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+        .alert-error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 30px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+        }
+
+        .connected { color: #27ae60; }
+        .disconnected { color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚀 Master Trading Orchestrator</h1>
+            <p>Real-time trading system monitoring and control dashboard</p>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot status-running" id="statusDot"></div>
+                <span id="systemStatus">Loading...</span>
+            </div>
+            
+            <div class="connection-status" id="connectionStatus">
+                <span class="loading"></span>
+                <span>Connecting...</span>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-success" onclick="controlAction('start')">Start</button>
+                <button class="btn btn-warning" onclick="controlAction('pause')">Pause</button>
+                <button class="btn btn-primary" onclick="controlAction('resume')">Resume</button>
+                <button class="btn btn-danger" onclick="controlAction('stop')">Stop</button>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            <!-- System Overview -->
+            <div class="card">
+                <h3>📊 System Overview</h3>
+                <div class="metric">
+                    <span class="metric-label">Status</span>
+                    <span class="metric-value" id="overviewStatus">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Uptime</span>
+                    <span class="metric-value" id="uptime">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Trades</span>
+                    <span class="metric-value" id="totalTrades">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Risk Utilization</span>
+                    <span class="metric-value" id="riskUtilization">-</span>
+                </div>
+            </div>
+
+            <!-- P&L Summary -->
+            <div class="card">
+                <h3>💰 P&L Summary</h3>
+                <div class="metric">
+                    <span class="metric-label">Total P&L</span>
+                    <span class="metric-value" id="totalPnl">$0.00</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Daily P&L</span>
+                    <span class="metric-value" id="dailyPnl">$0.00</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Return</span>
+                    <span class="metric-value" id="totalReturn">0.00%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Win Rate</span>
+                    <span class="metric-value" id="winRate">-</span>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="card">
+                <h3>📈 Performance Metrics</h3>
+                <div class="performance-grid">
+                    <div class="performance-item">
+                        <div class="performance-value" id="sharpeRatio">-</div>
+                        <div class="performance-label">Sharpe Ratio</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-value" id="maxDrawdown">-</div>
+                        <div class="performance-label">Max Drawdown</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-value" id="volatility">-</div>
+                        <div class="performance-label">Volatility</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-value" id="tradesCount">-</div>
+                        <div class="performance-label">Total Trades</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Strategies -->
+            <div class="card">
+                <h3>⚙️ Active Strategies</h3>
+                <div id="strategiesContainer">
+                    <div class="loading"></div> Loading strategies...
+                </div>
+            </div>
+
+            <!-- Current Positions -->
+            <div class="card">
+                <h3>📍 Current Positions</h3>
+                <div id="positionsContainer">
+                    <div class="loading"></div> Loading positions...
+                </div>
+            </div>
+
+            <!-- System Alerts -->
+            <div class="card">
+                <h3>🚨 System Alerts</h3>
+                <div id="alertsContainer">
+                    <div class="alert alert-info">
+                        System monitoring active
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Master Trading Orchestrator v1.0 | Last Update: <span id="lastUpdate">Never</span></p>
+        </div>
+    </div>
+
+    <script>
+        let websocket = null;
+        let isConnected = false;
+        let lastUpdateTime = new Date();
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeWebSocket();
+            loadInitialData();
+            setInterval(updateLastUpdate, 1000);
+        });
+
+        function initializeWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/updates`;
+            
+            try {
+                websocket = new WebSocket(wsUrl);
+                
+                websocket.onopen = function(event) {
+                    isConnected = true;
+                    updateConnectionStatus(true);
+                    console.log('WebSocket connected');
+                };
+                
+                websocket.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    updateDashboard(data);
+                    lastUpdateTime = new Date();
+                };
+                
+                websocket.onclose = function(event) {
+                    isConnected = false;
+                    updateConnectionStatus(false);
+                    console.log('WebSocket disconnected');
+                    // Reconnect after 5 seconds
+                    setTimeout(initializeWebSocket, 5000);
+                };
+                
+                websocket.onerror = function(error) {
+                    console.error('WebSocket error:', error);
+                    isConnected = false;
+                    updateConnectionStatus(false);
+                };
+                
+            } catch (error) {
+                console.error('Failed to initialize WebSocket:', error);
+                // Fallback to polling
+                setInterval(loadInitialData, 10000);
+            }
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            if (connected) {
+                statusElement.innerHTML = '<span class="connected">●</span> Connected';
+                statusElement.className = 'connection-status connected';
+            } else {
+                statusElement.innerHTML = '<span class="disconnected">●</span> Disconnected';
+                statusElement.className = 'connection-status disconnected';
+            }
+        }
+
+        async function loadInitialData() {
+            try {
+                // Load system status
+                const statusResponse = await fetch('/api/status');
+                const statusData = await statusResponse.json();
+                
+                // Load performance metrics
+                const metricsResponse = await fetch('/api/metrics');
+                const metricsData = await metricsResponse.json();
+                
+                // Load positions
+                const positionsResponse = await fetch('/api/positions');
+                const positionsData = await positionsResponse.json();
+                
+                // Load strategies
+                const strategiesResponse = await fetch('/api/strategies');
+                const strategiesData = await strategiesResponse.json();
+                
+                // Load alerts
+                const alertsResponse = await fetch('/api/alerts');
+                const alertsData = await alertsResponse.json();
+                
+                // Update dashboard
+                updateDashboard({
+                    status: statusData,
+                    metrics: metricsData,
+                    positions: positionsData,
+                    strategies: strategiesData,
+                    alerts: alertsData
+                });
+                
+                lastUpdateTime = new Date();
+                
+            } catch (error) {
+                console.error('Error loading initial data:', error);
+            }
+        }
+
+        function updateDashboard(data) {
+            if (data.status) updateSystemStatus(data.status);
+            if (data.metrics) updatePerformanceMetrics(data.metrics);
+            if (data.positions) updatePositions(data.positions);
+            if (data.strategies) updateStrategies(data.strategies);
+            if (data.alerts) updateAlerts(data.alerts);
+        }
+
+        function updateSystemStatus(status) {
+            // Update status indicator
+            const statusDot = document.getElementById('statusDot');
+            const systemStatus = document.getElementById('systemStatus');
+            const overviewStatus = document.getElementById('overviewStatus');
+            
+            statusDot.className = `status-dot status-${status.status}`;
+            systemStatus.textContent = status.status.toUpperCase();
+            overviewStatus.textContent = status.status.toUpperCase();
+            
+            // Update metrics
+            document.getElementById('uptime').textContent = `${status.uptime_hours?.toFixed(1) || 0} hours`;
+            document.getElementById('totalTrades').textContent = status.total_trades || 0;
+            document.getElementById('riskUtilization').textContent = `${(status.risk_utilization * 100).toFixed(1)}%`;
+            
+            // Update P&L
+            document.getElementById('totalPnl').textContent = formatCurrency(status.total_pnl || 0);
+            document.getElementById('totalPnl').className = `metric-value ${getValueClass(status.total_pnl || 0)}`;
+            
+            document.getElementById('dailyPnl').textContent = formatCurrency(status.daily_pnl || 0);
+            document.getElementById('dailyPnl').className = `metric-value ${getValueClass(status.daily_pnl || 0)}`;
+        }
+
+        function updatePerformanceMetrics(metrics) {
+            if (metrics.error) return;
+            
+            const overall = metrics.overall || {};
+            
+            document.getElementById('totalReturn').textContent = `${(overall.total_return || 0).toFixed(2)}%`;
+            document.getElementById('totalReturn').className = `metric-value ${getValueClass(overall.total_return || 0)}`;
+            
+            document.getElementById('winRate').textContent = `${(overall.win_rate * 100 || 0).toFixed(1)}%`;
+            document.getElementById('sharpeRatio').textContent = (overall.sharpe_ratio || 0).toFixed(2);
+            document.getElementById('maxDrawdown').textContent = `${(overall.max_drawdown || 0).toFixed(1)}%`;
+            document.getElementById('volatility').textContent = `${(overall.volatility || 0).toFixed(1)}%`;
+            document.getElementById('tradesCount').textContent = overall.trades_count || 0;
+        }
+
+        function updatePositions(positions) {
+            const container = document.getElementById('positionsContainer');
+            
+            if (positions.error || !positions.positions || positions.positions.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No active positions</div>';
+                return;
+            }
+            
+            let html = `
+                <table class="positions-table">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Quantity</th>
+                            <th>Market Value</th>
+                            <th>P&L</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            positions.positions.forEach(position => {
+                html += `
+                    <tr>
+                        <td>${position.symbol}</td>
+                        <td>${position.quantity}</td>
+                        <td>${formatCurrency(position.market_value || 0)}</td>
+                        <td class="${getValueClass(position.unrealized_pnl || 0)}">
+                            ${formatCurrency(position.unrealized_pnl || 0)}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function updateStrategies(strategies) {
+            const container = document.getElementById('strategiesContainer');
+            
+            if (strategies.error || !strategies.strategies) {
+                container.innerHTML = '<div class="alert alert-error">Error loading strategies</div>';
+                return;
+            }
+            
+            let html = '';
+            Object.entries(strategies.strategies).forEach(([name, strategy]) => {
+                const statusClass = strategy.enabled ? 'strategy-enabled' : 'strategy-disabled';
+                const statusText = strategy.enabled ? 'ENABLED' : 'DISABLED';
+                
+                html += `
+                    <div class="strategy-status ${statusClass}">
+                        <div>
+                            <strong>${name.replace('_', ' ').toUpperCase()}</strong><br>
+                            <small>${strategy.allocation_pct}% allocation • ${strategy.max_positions} max positions</small>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="${strategy.enabled ? 'positive' : 'negative'}">${statusText}</span><br>
+                            <small>${strategy.health ? '✅ Healthy' : '⚠️ Issues'}</small>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function updateAlerts(alerts) {
+            const container = document.getElementById('alertsContainer');
+            
+            if (alerts.error) {
+                container.innerHTML = '<div class="alert alert-error">Error loading alerts</div>';
+                return;
+            }
+            
+            const activeAlerts = alerts.active_alerts || [];
+            
+            if (activeAlerts.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No active alerts</div>';
+                return;
+            }
+            
+            let html = '';
+            activeAlerts.forEach(alert => {
+                const alertClass = alert.level === 'critical' ? 'alert-error' : 
+                                 alert.level === 'warning' ? 'alert-warning' : 'alert-info';
+                
+                html += `
+                    <div class="alert ${alertClass}">
+                        <strong>${alert.title}</strong><br>
+                        ${alert.message}
+                        <small style="display: block; margin-top: 5px; opacity: 0.8;">
+                            ${new Date(alert.timestamp).toLocaleString()}
+                        </small>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        async function controlAction(action) {
+            try {
+                const response = await fetch(`/api/control/${action}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message || `${action} completed`, 'success');
+                    // Refresh data after a short delay
+                    setTimeout(loadInitialData, 2000);
+                } else {
+                    showNotification(result.error || `Failed to ${action}`, 'error');
+                }
+            } catch (error) {
+                showNotification(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+            }).format(value);
+        }
+
+        function getValueClass(value) {
+            if (value > 0) return 'positive';
+            if (value < 0) return 'negative';
+            return 'neutral';
+        }
+
+        function updateLastUpdate() {
+            const now = new Date();
+            const diff = Math.floor((now - lastUpdateTime) / 1000);
+            document.getElementById('lastUpdate').textContent = diff < 60 ? 
+                `${diff} seconds ago` : 
+                `${Math.floor(diff / 60)} minutes ago`;
+        }
+
+        function showNotification(message, type) {
+            // Simple notification system
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type}`;
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '1000';
+            notification.style.minWidth = '300px';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
